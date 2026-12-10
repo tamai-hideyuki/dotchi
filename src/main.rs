@@ -19,10 +19,11 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     match command.as_deref() {
         None => show_top(&path),
+        Some("list") => list(&path),
         Some("rerank") => rerank(&path),
         Some(other) => {
             eprintln!("不明なコマンド: {other}");
-            eprintln!("使い方: dotchi [rerank]");
+            eprintln!("使い方: dotchi [list | rerank]");
             std::process::exit(2);
         }
     }
@@ -34,6 +35,20 @@ fn show_top(path: &Path) -> Result<(), Box<dyn Error>> {
     match tasks.first() {
         Some(top) => println!("🏆 今やること： {top}"),
         None => print_empty_guide(path),
+    }
+    Ok(())
+}
+
+/// 'dotchi list' : tasks.text の並び＝今の順位をそのまま表示する
+fn list(path: &Path) -> Result<(), Box<dyn Error>> {
+    let tasks = store::load(path)?;
+    let Some((top, rest)) = tasks.split_first() else {
+        print_empty_guide(path);
+        return Ok(());
+    };
+    println!("🏆 1. {top}");
+    for (i, task) in rest.iter().enumerate() {
+        println!(" {:>2}. {task}", i + 2);
     }
     Ok(())
 }
